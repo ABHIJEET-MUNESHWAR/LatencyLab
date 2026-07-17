@@ -1,0 +1,59 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "schemaVersion": 39,
+  "title": "LatencyLab",
+  "tags": ["latencylab", "rust"],
+  "timezone": "browser",
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "templating": { "list": [] },
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Runs started (rate/s)",
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(latencylab_runs_started_total[5m]))", "legendFormat": "runs/s" }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Messages measured (rate/s)",
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        { "expr": "sum(rate(latencylab_messages_total[5m]))", "legendFormat": "msg/s" }
+      ]
+    },
+    {
+      "type": "gauge",
+      "title": "Run failure ratio",
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum(rate(latencylab_runs_total{status=\"failed\"}[5m])) / clamp_min(sum(rate(latencylab_runs_total[5m])), 1)",
+          "legendFormat": "failure ratio"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Runs by status (rate/s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "targets": [
+        {
+          "expr": "sum by (status) (rate(latencylab_runs_total[5m]))",
+          "legendFormat": "{{status}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Measured message throughput",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "targets": [
+        { "expr": "sum(rate(latencylab_messages_total[1m]))", "legendFormat": "msg/s" }
+      ]
+    }
+  ]
+}

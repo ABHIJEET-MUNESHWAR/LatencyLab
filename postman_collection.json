@@ -1,0 +1,84 @@
+{
+  "info": {
+    "name": "LatencyLab",
+    "description": "GraphQL + ops API for the LatencyLab latency-path measurement service.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" }
+  ],
+  "item": [
+    {
+      "name": "Health - live",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health/live" }
+    },
+    {
+      "name": "Health - ready",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health/ready" }
+    },
+    {
+      "name": "Metrics",
+      "request": { "method": "GET", "url": "{{baseUrl}}/metrics" }
+    },
+    {
+      "name": "GraphQL - apiVersion & transports",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/graphql",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"{ apiVersion transports }\"}"
+        }
+      }
+    },
+    {
+      "name": "GraphQL - startBenchmark (UDP)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/graphql",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation($input: BenchInput!){ startBenchmark(input:$input){ id transport status delivered dropped deliveryRatio throughputMsgPerSec percentiles { count minNanos p50Nanos p90Nanos p99Nanos p999Nanos maxNanos meanNanos } } }\",\"variables\":{\"input\":{\"transport\":\"UDP\",\"messageCount\":5000,\"payloadBytes\":64,\"warmup\":500}}}"
+        }
+      }
+    },
+    {
+      "name": "GraphQL - startBenchmark (LOOPBACK)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/graphql",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation($input: BenchInput!){ startBenchmark(input:$input){ id status throughputMsgPerSec percentiles { p50Nanos p99Nanos } } }\",\"variables\":{\"input\":{\"transport\":\"LOOPBACK\",\"messageCount\":20000,\"payloadBytes\":32,\"warmup\":2000}}}"
+        }
+      }
+    },
+    {
+      "name": "GraphQL - runs",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/graphql",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"{ runs { id transport status delivered dropped throughputMsgPerSec percentiles { p50Nanos p99Nanos } } }\"}"
+        }
+      }
+    },
+    {
+      "name": "GraphQL - run(id)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/graphql",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"query($id: Int!){ run(id:$id){ id transport status delivered percentiles { p99Nanos maxNanos } } }\",\"variables\":{\"id\":1}}"
+        }
+      }
+    }
+  ]
+}

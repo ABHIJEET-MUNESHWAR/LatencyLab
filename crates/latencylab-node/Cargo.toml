@@ -1,0 +1,41 @@
+[package]
+name = "latencylab-node"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "latencylab"
+path = "src/main.rs"
+
+[dependencies]
+latencylab-types = { workspace = true }
+latencylab-resilience = { workspace = true }
+latencylab-core = { workspace = true }
+latencylab-infra = { workspace = true }
+latencylab-api = { workspace = true }
+tokio = { workspace = true }
+axum = { workspace = true }
+tower-http = { workspace = true }
+async-graphql = { workspace = true }
+async-graphql-axum = { workspace = true }
+metrics-exporter-prometheus = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+clap = { workspace = true }
+dotenvy = { workspace = true }
+anyhow = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+criterion = { workspace = true }
+
+[[bench]]
+name = "latency_bench"
+harness = false

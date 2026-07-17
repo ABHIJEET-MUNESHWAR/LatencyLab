@@ -1,0 +1,31 @@
+groups:
+  - name: latencylab
+    rules:
+      - alert: LatencyLabDown
+        expr: up{service="latencylab"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "LatencyLab instance is down"
+          description: "No successful scrape of {{ $labels.instance }} for 1 minute."
+
+      - alert: RunFailureRateHigh
+        expr: |
+          sum(rate(latencylab_runs_total{status="failed"}[5m]))
+            / clamp_min(sum(rate(latencylab_runs_total[5m])), 1) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated benchmark run failure rate"
+          description: "More than 10% of latency runs failed over 5 minutes (transport instability)."
+
+      - alert: NoRunsStarted
+        expr: sum(rate(latencylab_runs_started_total[15m])) == 0
+        for: 15m
+        labels:
+          severity: info
+        annotations:
+          summary: "No latency runs started"
+          description: "No benchmark runs have been started in 15 minutes; the lab is idle."
